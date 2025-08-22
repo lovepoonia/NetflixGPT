@@ -1,12 +1,35 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Header from "./Header";
 import { BG_IMAGE } from "../utils/constant";
+import validateForm from "../utils/validate";
 
 const Login = () => {
   const [isSignUp, setIsSignUp] = useState(false);
+  const [errorMessage, setErrorMessage] = useState(null);
+
+  const email = useRef(null);
+  const password = useRef(null);
+  const name = useRef(null);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (isSignUp) {
+      if (!name.current.value) {
+        setErrorMessage("Name is required for Sign Up");
+        return;
+      }
+    }
+    const message = validateForm({
+      email: email.current.value,
+      password: password.current.value,
+    });
+    setErrorMessage(message);
+  };
+
   const toggleSignUp = () => {
     setIsSignUp(!isSignUp);
   };
+
   return (
     <div>
       <Header />
@@ -20,21 +43,28 @@ const Login = () => {
         {isSignUp && (
           <input
             type="text"
+            ref={name}
             placeholder="Full Name"
             className="p-2 my-2 border border-2-white w-full bg-gray-700"
           />
         )}
         <input
           type="email"
+          ref={email}
           placeholder="Email"
           className="p-2 my-2 border border-2-white w-full bg-gray-700"
         />
         <input
           type="password"
+          ref={password}
           placeholder="Password"
           className="p-2 my-2  border border-2-white w-full bg-gray-700"
         />
-        <button className="bg-red-600 text-white p-2 my-2 w-full">
+        {errorMessage && <div className="text-red-500">{errorMessage}</div>}
+        <button
+          className="bg-red-600 text-white p-2 my-2 w-full"
+          onClick={handleSubmit}
+        >
           {isSignUp ? "Sign Up" : "Sign In"}
         </button>
         <p className="text-gray-400 p-4">
